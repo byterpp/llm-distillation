@@ -1,0 +1,24 @@
+name: tests
+
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      # the tests compare the model code with the engine that serves it
+      - uses: actions/checkout@v4
+        with:
+          repository: byterpp/llm-inference-engine
+          path: engine
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -e ./engine -e ".[dev]"
+      - run: ruff check distill tests
+      - run: pytest -q
